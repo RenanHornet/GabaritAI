@@ -74,3 +74,18 @@ def deletar_prova(id_prova: int, db: Session = Depends(get_db), professor: Profe
     db.delete(prova_existente)
     db.commit()
     return {"mensagem": "Prova deletada com sucesso"}
+
+@router.get("/provas/ranking/disponiveis")
+def listar_provas_ranking(
+    db: Session = Depends(get_db),
+    professor: Professor = Depends(obter_professor_logado)
+):
+    provas = db.query(Prova).all()
+
+    return [
+        {
+            "id_prova": prova.id_prova,
+            "titulo": prova.titulo
+        }
+        for prova in provas
+    ]

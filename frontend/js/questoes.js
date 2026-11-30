@@ -1,6 +1,20 @@
 
 const API_URL = "http://127.0.0.1:8000";
 
+//Adiciona token JWT às requisições 
+function obterHeaders(headersAdicionais = {}) {
+    const token = sessionStorage.getItem("token");
+
+    if (!token) {
+        throw new Error("Token não encontrado. Faça login novamente.");
+    }
+
+    return{
+        ...headersAdicionais,
+        Authorization: `Bearer ${token}`,
+    };
+}
+
 let questaoEditandoId = null;
 
 // Lista as provas disponíveis
@@ -8,7 +22,9 @@ async function listarProvas() {
     const provaSelect = document.getElementById("provaSelect");
 
     try {
-        const response = await fetch(`${API_URL}/provas`);
+        const response = await fetch(`${API_URL}/provas`, {
+            headers: obterHeaders()
+        });
 
         if (!response.ok) {
             throw new Error("Erro ao listar provas.");
@@ -58,7 +74,10 @@ async function listarQuestoesPorProva(idProva) {
 
     try {
         const response = await fetch(
-            `${API_URL}/provas/${idProva}/questoes`
+            `${API_URL}/provas/${idProva}/questoes`,
+            {
+                headers: obterHeaders()
+            }
         );
 
         if (!response.ok) {
@@ -203,8 +222,7 @@ document
         const questao = {
             numero_questao: numeroQuestao,
             alternativa_correta: alternativaCorreta,
-            prova_id: provaId,
-            professor_id: 1
+            prova_id: provaId
         };
 
         const url = estavaEditando
@@ -216,9 +234,9 @@ document
         try {
             const response = await fetch(url, {
                 method: metodo,
-                headers: {
+                headers: obterHeaders({
                     "Content-Type": "application/json"
-                },
+                }),
                 body: JSON.stringify(questao)
             });
 

@@ -1,5 +1,18 @@
 
 const API_URL = 'http://127.0.0.1:8000';
+// Adiciona o token JWT às requisições
+function obterHeaders(headersAdicionais = {}) {
+    const token = sessionStorage.getItem("token");
+
+    if (!token) {
+        throw new Error("Token não encontrado. Faça login novamente.");
+    }
+
+    return {
+        ...headersAdicionais,
+        Authorization: `Bearer ${token}`
+    };
+}
 
 // Elementos da página
 const provaSelect = document.getElementById('provaSelect');
@@ -12,7 +25,9 @@ const tabelaRankingBody = document.getElementById('tabelaRankingBody');
 // Carrega as provas disponíveis na API
 async function listarProvas() {
     try {
-        const response = await fetch(`${API_URL}/provas`);
+        const response = await fetch(`${API_URL}/provas`, {
+            headers: obterHeaders()
+        });
 
         if (!response.ok) {
             throw new Error('Erro ao carregar as provas.');
@@ -41,7 +56,9 @@ async function listarTurmas(provaId) {
     btnConsultarRanking.disabled = true;
 
     try {
-        const response = await fetch(`${API_URL}/provas/${provaId}/ranking`);
+        const response = await fetch(`${API_URL}/provas/${provaId}/ranking`, {
+            headers: obterHeaders()
+        });
 
         if (!response.ok) {
             throw new Error('Erro ao carregar as turmas.');
@@ -97,9 +114,11 @@ async function consultarRanking() {
 
     try {
         const response = await fetch(
-            `${API_URL}/provas/${provaId}/ranking?turma=${turma}`
+            `${API_URL}/provas/${provaId}/ranking?turma=${encodeURIComponent(turma)}`,
+            {
+                headers: obterHeaders()
+            }
         );
-
         if (!response.ok) {
             throw new Error('Erro ao consultar o ranking.');
         }
